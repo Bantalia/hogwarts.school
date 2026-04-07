@@ -3,7 +3,9 @@ package ru.hogwarts.school.service;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import ru.hogwarts.school.model.Faculty;
+import ru.hogwarts.school.model.Student;
 import ru.hogwarts.school.repository.FacultyRepository;
+import ru.hogwarts.school.repository.StudentRepository;
 
 import java.util.Collection;
 import java.util.List;
@@ -13,50 +15,46 @@ import java.util.Optional;
 public class FacultyService {
 
     private final FacultyRepository facultyRepository;
+    private final StudentRepository studentRepository; // Нужен для получения студентов по ID факультета
 
     @Autowired
-    public FacultyService(FacultyRepository facultyRepository) {
+    public FacultyService(FacultyRepository facultyRepository, StudentRepository studentRepository) {
         this.facultyRepository = facultyRepository;
+        this.studentRepository = studentRepository;
     }
 
-    // создание факультета
-    public Faculty addFaculty(Faculty faculty) {
-        return facultyRepository.save(faculty);
-    }
-
-    // получение факультета по ID
-    public Optional<Faculty> getFacultyById(Long id) {
-        return facultyRepository.findById(id);
-    }
-
-    // обновление факультета
-    public Faculty updateFaculty(Faculty faculty) {
-        return facultyRepository.save(faculty);
-    }
-
-    // удаление факультета по ID
-    public void deleteFaculty(Long id) {
-        facultyRepository.deleteById(id);
-    }
-
-    // получение всех факультетов
+    // Получение всех факультетов
     public Collection<Faculty> getAllFaculties() {
         return facultyRepository.findAll();
     }
 
-    // поиск факультета по цвету
-    public List<Faculty> getFacultiesByColor(String color) {
-        return facultyRepository.findByColor(color);
+    // Создание факультета
+    public Faculty createFaculty(Faculty faculty) {
+        return facultyRepository.save(faculty);
     }
 
-    // поиск факультета по имени
-    public Optional<Faculty> getFacultyByName(String name) {
-        return facultyRepository.findByName(name);
+    // Получение факультета по ID
+    public Optional<Faculty> getFacultyById(Long id) {
+        return facultyRepository.findById(id);
     }
 
-    // поиск факультета по имени или цвету
+    // Обновление факультета
+    public Faculty updateFaculty(Faculty faculty) {
+        return facultyRepository.save(faculty);
+    }
 
-    public List<Faculty> getFacultiesByNameOrColor(String name, String color) {
+    // Удаление факультета
+    public void deleteFaculty(Long id) {
+        facultyRepository.deleteById(id);
+    }
+
+    // Поиск факультета по имени или цвету (без учета регистра)
+    public List<Faculty> findFacultiesByNameOrColor(String name, String color) {
         return facultyRepository.findByNameIgnoreCaseOrColorIgnoreCase(name, color);
+    }
+
+    // Получение студентов факультета (через StudentRepository для эффективности
+    public List<Student> getStudentsOfFaculty(Long facultyId) {
+        return studentRepository.findByFacultyId(facultyId);
     }
 }
