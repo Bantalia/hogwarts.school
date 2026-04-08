@@ -6,6 +6,7 @@ import ru.hogwarts.school.model.Faculty;
 import ru.hogwarts.school.model.Student;
 import ru.hogwarts.school.repository.FacultyRepository;
 import ru.hogwarts.school.repository.StudentRepository;
+import jakarta.persistence.EntityNotFoundException;
 
 import java.util.Collection;
 import java.util.List;
@@ -15,7 +16,7 @@ import java.util.Optional;
 public class FacultyService {
 
     private final FacultyRepository facultyRepository;
-    private final StudentRepository studentRepository; // Нужен для получения студентов по ID факультета
+    private final StudentRepository studentRepository; // связь ManyToOne
 
     @Autowired
     public FacultyService(FacultyRepository facultyRepository, StudentRepository studentRepository) {
@@ -23,38 +24,31 @@ public class FacultyService {
         this.studentRepository = studentRepository;
     }
 
-    // Получение всех факультетов
-    public Collection<Faculty> getAllFaculties() {
+    //Находит факультеты по имени или цвету (регистронезависимо).
+    public List<Faculty> searchFacultiesByNameOrColor(String query) {
+        if (query == null || query.trim().isEmpty()) {
+            throw new IllegalArgumentException("Запрос для поиска не может быть пустым.");
+        }
+        return facultyRepository.findByNameContainingIgnoreCaseOrColorContainingIgnoreCase(query.trim(), query.trim());
+    }
+
+    //Получает список студентов, по указанному факультету.
+    public List<Student> getFacultyStudents(Long facultyId) {
+
+        Faculty faculty = facultyRepository.findById(facultyId)
+                .orElseThrow(() -> new EntityNotFoundException("Факультет с ID " + facultyId + " не найден."));
+
+        return studentRepository.findByFacultyId(facultyId);
+    }
+
+    // Получить все факультеты.
+    public List<Faculty> getAllFaculties() {
         return facultyRepository.findAll();
     }
 
-    // Создание факультета
-    public Faculty createFaculty(Faculty faculty) {
-        return facultyRepository.save(faculty);
-    }
-
-    // Получение факультета по ID
-    public Optional<Faculty> getFacultyById(Long id) {
-        return facultyRepository.findById(id);
-    }
-
-    // Обновление факультета
-    public Faculty updateFaculty(Faculty faculty) {
-        return facultyRepository.save(faculty);
-    }
-
-    // Удаление факультета
-    public void deleteFaculty(Long id) {
-        facultyRepository.deleteById(id);
-    }
-
-    // Поиск факультета по имени или цвету (без учета регистра)
-    public List<Faculty> findFacultiesByNameOrColor(String name, String color) {
-        return facultyRepository.findByNameIgnoreCaseOrColorIgnoreCase(name, color);
-    }
-
-    // Получение студентов факультета (через StudentRepository для эффективности
-    public List<Student> getStudentsOfFaculty(Long facultyId) {
-        return studentRepository.findByFacultyId(facultyId);
+    // Получить факультеты по ID.
+    public Faculty getFacultyById(Long id) {
+        return facultyRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Факультет с ID " + id + " не найден."));
     }
 }
+

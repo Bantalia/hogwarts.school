@@ -2,18 +2,16 @@ package ru.hogwarts.school.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import ru.hogwarts.school.model.Faculty;
-
+import org.springframework.stereotype.Repository;
 
 import java.util.List;
-import java.util.Optional;
 
+
+@Repository
+// Поиск по имени или цвету (регистронезависимо).
 public interface FacultyRepository extends JpaRepository<Faculty, Long> {
-    // Поиск по цвету
-    List<Faculty> findByColor(String color);
+    List<Faculty> findByNameContainingIgnoreCaseOrColorContainingIgnoreCase(String name, String color);
 
-    // Поиск по имени
-    Optional<Faculty> findByName(String name);
-
-    // Поиск по имени или цвету
+    // Поиск по точному совпадению по имени или цвета.
     List<Faculty> findByNameIgnoreCaseOrColorIgnoreCase(String name, String color);
 }
