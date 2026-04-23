@@ -1,12 +1,19 @@
 package ru.hogwarts.school.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+
+
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ru.hogwarts.school.model.Faculty;
 import ru.hogwarts.school.model.Student;
 import ru.hogwarts.school.service.StudentService;
+import ru.hogwarts.school.repository.StudentRepository;
 import org.springframework.web.bind.annotation.*;
-
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 
@@ -14,29 +21,23 @@ import java.util.List;
 @RequestMapping("/student")
 public class StudentController {
 
-    private final StudentService studentService;
-
     @Autowired
-    public StudentController(StudentService studentService) {
-        this.studentService = studentService;
+    private StudentRepository studentRepository;
+
+    @GetMapping("/count")
+    public Long getStudentCount() {
+        return studentRepository.countStudents();
     }
 
-    // Получает список студентов, возраст которых находится в заданном диапазоне.
-    @GetMapping("/age-range")
-    public List<Student> getStudentsByAgeRange(
-            @RequestParam(required = false) Integer min,
-            @RequestParam(required = false) Integer max) {
-        // Логика валидации и бизнес-правила вынесены в StudentService
-        return studentService.getStudentsByAge(min, max);
+    @GetMapping("/average-age")
+    public Double getAverageAge() {
+        Double avg = studentRepository.findAverageAge();
+        return avg != null ? avg : 0.0; // возвращать 0.0 если студентов нет
     }
 
-    // Получает факультет конкретного студента.
-    @GetMapping("/{id}/faculty")
-    public Faculty getStudentFaculty(@PathVariable Long studentId) {
-        return studentService.getStudentFaculty(studentId);
-    }
-    @GetMapping
-    public List<Student> getAllStudents() {
-        return studentService.getAllStudents();
+    @GetMapping("/last-five")
+    public List<Student> getLastFiveStudents() {
+        Pageable pageable = PageRequest.of(0, 5);
+        return studentRepository.findLastFiveStudents();
     }
 }
