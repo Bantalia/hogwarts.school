@@ -16,7 +16,7 @@ import ru.hogwarts.school.repository.AvatarRepository;
 @RequestMapping("/avatars")
 public class AvatarController {
 
-    @Autowired
+       @Autowired
     private AvatarRepository avatarRepository;
 
     @GetMapping
