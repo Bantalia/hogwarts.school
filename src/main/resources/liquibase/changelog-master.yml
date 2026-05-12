@@ -1,0 +1,5 @@
+databaseChangeLog:
+  - include:
+      file: liquibase/migrations/idx_student_name.sql
+  - include:
+      file: liquibase/migrations/idx_faculty_name_color.sql
