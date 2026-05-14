@@ -79,4 +79,73 @@ public class StudentController {
                 .reduce(0, Integer::sum);
     }
 
+    // Вспомогательный метод для синхронизации
+    private synchronized void printSynchronized(String name) {
+        System.out.println(name);
+    }
+    // Параллельный вывод (без синхронизации)
+    @GetMapping("/students/print-parallel")
+    public void printParallel() {
+        List<Student> students = studentRepository.findAll();
+        if (students.size() < 6) return;
+
+        // 1-2 в основном потоке
+        System.out.println(students.get(0).getName());
+        System.out.println(students.get(1).getName());
+
+        // 3-4 в первом параллельном потоке
+        Thread thread1 = new Thread(() -> {
+            System.out.println(students.get(2).getName());
+            System.out.println(students.get(3).getName());
+        });
+
+        // 5-6 во втором параллельном потоке
+        Thread thread2 = new Thread(() -> {
+            System.out.println(students.get(4).getName());
+            System.out.println(students.get(5).getName());
+        });
+
+        thread1.start();
+        thread2.start();
+
+        try {
+            thread1.join();
+            thread2.join();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    // Синхронизированный вывод
+    @GetMapping("/students/print-synchronized")
+    public void printSynchronizedMode() {
+        List<Student> students = studentRepository.findAll();
+        if (students.size() < 6) return;
+
+        // 1-2 в основном потоке
+        printSynchronized(students.get(0).getName());
+        printSynchronized(students.get(1).getName());
+
+        // 3-4 в первом параллельном потоке
+        Thread thread1 = new Thread(() -> {
+            printSynchronized(students.get(2).getName());
+            printSynchronized(students.get(3).getName());
+        });
+
+        // 5-6 во втором параллельном потоке
+        Thread thread2 = new Thread(() -> {
+            printSynchronized(students.get(4).getName());
+            printSynchronized(students.get(5).getName());
+        });
+
+        thread1.start();
+        thread2.start();
+
+        try {
+            thread1.join();
+            thread2.join();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
 }
